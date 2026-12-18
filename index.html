@@ -44,7 +44,36 @@ async function open_(pw, remember) {
   window.__supportKey = key;
   window.__supportDecrypt = bytes => dec(key, bytes);
   document.open(); document.write(html); document.close();
+  boutonCopier();
 }
+// Petit bouton discret en bas à droite : copie l'adresse de la page dans le presse-papier.
+function boutonCopier() {
+  if (!document.body || document.getElementById('copier-url')) return;
+  const ico = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+  const ok = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  const b = document.createElement('button');
+  b.id = 'copier-url'; b.type = 'button';
+  b.title = 'Copier le lien de la page'; b.setAttribute('aria-label', b.title);
+  b.innerHTML = ico;
+  b.style.cssText = 'position:fixed;right:10px;bottom:10px;z-index:2147483647;width:32px;height:32px;min-width:0;margin:0;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid rgba(0,0,0,.12);border-radius:50%;background:rgba(255,255,255,.85);color:#555;opacity:.6;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.12);transition:opacity .15s;-webkit-tap-highlight-color:transparent';
+  b.onmouseenter = () => b.style.opacity = '1';
+  b.onmouseleave = () => b.style.opacity = '.6';
+  b.onclick = async () => {
+    const url = location.href;
+    try { await navigator.clipboard.writeText(url); }
+    catch (e) {
+      const t = document.createElement('textarea');
+      t.value = url; t.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } catch (e2) {}
+      t.remove();
+    }
+    b.innerHTML = ok; b.style.color = '#2e7d32'; b.title = 'Lien copié';
+    setTimeout(() => { b.innerHTML = ico; b.style.color = '#555'; b.title = 'Copier le lien de la page'; }, 1500);
+  };
+  document.body.appendChild(b);
+}
+boutonCopier();
 document.getElementById('f').addEventListener('submit', async e => {
   e.preventDefault();
   document.getElementById('err').textContent = '';

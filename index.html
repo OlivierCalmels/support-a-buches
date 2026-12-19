@@ -39,7 +39,12 @@ async function dec(key, bytes) {
 }
 async function open_(pw, remember) {
   const key = await keyFrom(pw);
-  const html = new TextDecoder().decode(await dec(key, b64(DATA)));
+  let html = new TextDecoder().decode(await dec(key, b64(DATA)));
+  // Icône et nom d'écran d'accueil écrits dans la page déchiffrée elle-même : iOS lit l'en-tête tel qu'il est analysé.
+  const ENTETE = '<link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">'
+    + '<meta name="apple-mobile-web-app-title" content="Bûches"><meta name="apple-mobile-web-app-capable" content="yes">'
+    + '<meta name="theme-color" content="#2b2b2b">';
+  html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + ENTETE) : ENTETE + html;
   try { remember ? localStorage.setItem('support-buches-pw', pw) : localStorage.removeItem('support-buches-pw'); } catch (e) {}
   window.__supportKey = key;
   window.__supportDecrypt = bytes => dec(key, bytes);

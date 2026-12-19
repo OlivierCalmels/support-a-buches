@@ -44,7 +44,24 @@ async function open_(pw, remember) {
   window.__supportKey = key;
   window.__supportDecrypt = bytes => dec(key, bytes);
   document.open(); document.write(html); document.close();
+  remettreIcone();
   boutonCopier();
+}
+// La page déchiffrée remplace l'en-tête : on y remet l'icône et le nom pour « Sur l'écran d'accueil ».
+function remettreIcone() {
+  const h = document.head || document.documentElement;
+  const ajout = (tag, attrs) => {
+    const sel = tag + Object.entries(attrs).slice(0, 1).map(([k, v]) => `[${k}="${v}"]`).join('');
+    if (document.querySelector(sel)) document.querySelectorAll(sel).forEach(e => e.remove());
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    h.appendChild(e);
+  };
+  ajout('link', { rel: 'apple-touch-icon', href: 'icon-192.png' });
+  ajout('link', { rel: 'manifest', href: 'manifest.webmanifest' });
+  ajout('meta', { name: 'apple-mobile-web-app-title', content: 'Bûches' });
+  ajout('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' });
+  ajout('meta', { name: 'theme-color', content: '#2b2b2b' });
 }
 // Petit bouton discret en bas à droite : copie l'adresse de la page dans le presse-papier.
 function boutonCopier() {

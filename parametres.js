@@ -59,7 +59,7 @@
     <div id="qr" hidden></div>
     <h3>Un problème ?</h3>
     <p>Retélécharge tout le site, sans attendre. Ce que tu as enregistré est conservé.</p>
-    <button id="reparer" class="plein">Forcer le rechargement</button>
+    <button id="reparer" class="plein">Forcer rechargement</button>
     <a id="signaler" class="plein" target="_blank" rel="noopener" hidden>Signaler un problème</a>
     <p id="aide" class="info" role="status"></p>
   </dialog>`;
@@ -200,7 +200,7 @@
     } catch { $('copie').textContent = 'Le QR code n’a pas pu être chargé. Réessaie avec Internet.'; }
   };
 
-  /* Forcer le rechargement : tout est retéléchargé avant de remplacer la copie, donc un échec ne casse rien.
+  /* Forcer rechargement : tout est retéléchargé avant de remplacer la copie, donc un échec ne casse rien.
      localStorage et IndexedDB (progression, photos) ne sont jamais touchés. */
   $('reparer').onclick = async () => {
     $('reparer').disabled = true;

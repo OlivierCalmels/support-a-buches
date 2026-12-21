@@ -80,7 +80,7 @@ async function suivre(k, r) {
 self.addEventListener('fetch', e => {
   const { request } = e;
   if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return;
-  if (request.cache === 'reload') return; // bouton « Forcer le rechargement » : directement au serveur
+  if (request.cache === 'reload') return; // bouton « Forcer rechargement » : directement au serveur
   const k = cle(request.url), page = request.mode === 'navigate';
 
   e.respondWith((async () => frais(await (async () => {

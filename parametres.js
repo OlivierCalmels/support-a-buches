@@ -143,7 +143,8 @@
     else $('version').textContent = 'La mise à jour n’a pas abouti. Réessaie avec une meilleure connexion.';
   };
   $('copier').onclick = async () => {
-    try { await navigator.clipboard.writeText(location.href); $('copie').textContent = 'Adresse copiée.'; }
+    $('copie').textContent = ''; // une seconde copie est annoncée elle aussi
+    try { await navigator.clipboard.writeText(location.href); $('copie').textContent = `Adresse copiée : ${location.href}`; }
     catch { $('copie').textContent = `Copie refusée par le navigateur. Voici l’adresse : ${location.href}`; }
   };
 

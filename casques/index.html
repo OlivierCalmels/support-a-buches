@@ -189,7 +189,7 @@ function decoupe(){const d=D;
    return g((b.p.forme=='E'?rect(0,0,b.l,b.w,'none','stroke-dasharray="4 4"'):'')+contour(b.p)+txt(b.l/2,b.w/2-t*.45,b.p.c,'font-weight="700"')+txt(b.l/2,b.w/2+t*.55,`${nf(b.l)} × ${nf(b.w)}`,`font-size="${t*.72}"`))}).join('')+cH(0,d.pl,-14,t)+cV(0,d.pw,-20,t),34)+'</div>').join('');
  $('liste').innerHTML='<table><tr><th>Pièce</th><th>Longueur × largeur</th><th>Coupées</th></tr>'+d.P_.map(p=>`<tr><td><span class="code">${p.c}</span> ${p.n}<div class="doux">${p.t}</div></td><td><b>${nf(p.l)} × ${nf(p.w)}</b></td><td>${Array.from({length:p.q},(_,i)=>`<input type="checkbox" class="cp" data-k="${p.c}-${i}" aria-label="${p.c} numéro ${i+1} coupée" style="width:26px;height:26px;min-height:0;margin:0 6px 0 0" ${S.coupe[p.c+'-'+i]?'checked':''}>`).join('')}</td></tr>`).join('')+'</table>';
  const u=a=>[...new Set(a.map(v=>Math.round(v*2)/2))].sort((a,b)=>a-b);
- $('pieces').innerHTML=d.P_.filter(p=>p.trous.length).map(p=>{const q=l=>l.map(([x,y])=>`${nf(x)} ; ${nf(y)}`).join(' – '),mg=p.l*.16+14,ec=p.w<90?.6:1;
+ $('pieces').innerHTML=d.P_.filter(p=>p.trous.length).map(p=>{const q=l=>l.map(([x,y])=>`(${nf(x)} ; ${nf(y)})`).join(', '),mg=p.l*.16+14,ec=p.w<90?.6:1;
   return `<div><h3><span class="code">${p.c}</span> ${p.n}</h3><div class="fig">`+dessin(-mg,-mg*.75,p.l+mg*1.15,p.w+mg*1.6,t=>contour(p)+trous(p)+cH(0,p.l,p.w+mg*.65,t)+cV(0,p.w,-mg*.55,t)+(p.bas?txt(p.l/2,-t*.9,p.bas):''),26)+`</div><p class="doux">${p.fr}</p><p class="doux">Trous, en mm depuis la gauche puis depuis le haut du dessin : ${q(p.trous)}${p.mur?'. Fixation au mur : '+q(p.mur):''}.</p></div>`}).join('');
  const a=d.eL/2,b=d.el/2,c=Math.sqrt(Math.max(0,a*a-b*b)),e=d.P_[5];
  $('ficelle').textContent=`Pour le tracer sans imprimer : trace deux axes en croix, plante deux clous sur le grand axe à ${nf(c)} mm de chaque côté du centre, noue une boucle de ficelle de ${nf(2*a+2*c)} mm autour, puis tourne avec un crayon en gardant la ficelle tendue. L’ovale fait ${nf(d.eL)} × ${nf(d.el)} mm.`;
@@ -224,7 +224,7 @@ function modele(){const d=D,ep=d.ep,x0=d.L/2,B=(...a)=>new THREE.BoxGeometry(...
 function eclater(){const v=+$('ecl').value;pieces.forEach(p=>p.position.copy(p.userData.pos).addScaledVector(p.userData.ecl,v));casques.forEach(c=>{c.visible=$('voir').checked;c.position.y=v*300});dessiner()}
 function taille(){const c=$('c3'),w=c.clientWidth,h=c.clientHeight;if(!w)return;R3.setPixelRatio(Math.min(devicePixelRatio,2));R3.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dessiner()}
 let prevu=0;const dessiner=()=>{if(R3&&!prevu)prevu=requestAnimationFrame(()=>{prevu=0;R3.render(scene,cam)})};
-function vue(v){const p={q:[.75,.5,1.05],f:[0,.05,1],c:[1,.05,.01],b:[.5,-.75,.9]}[v],c=new THREE.Vector3(0,D.total*.5,D.P*.5),k=Math.max(D.total,D.L/cam.aspect)*1.9;cam.position.set(...p).normalize().multiplyScalar(k).add(c);orb.target.copy(c);orb.update();dessiner()}
+function vue(v){const p={q:[.75,.5,1.05],f:[0,.05,1],c:[1,.05,.01],b:[.5,-.75,.9]}[v],c=new THREE.Vector3(0,D.total*.5,D.P*.5),k=Math.max(D.total,D.L/cam.aspect)*2.35;cam.position.set(...p).normalize().multiplyScalar(k).add(c);orb.target.copy(c);orb.update();dessiner()}
 /* Étapes : le même modèle, photographié pièce par pièce. */
 const ETAPES=()=>{const d=D,e=d.ep;return[
  {t:'Percer et poncer',v:'toutes',ecl:1,p:['Perce les trous de 4 mm indiqués dans « Perçages », puis fraise-les pour noyer les têtes de vis.','Ponce les faces et casse toutes les arêtes. Arrondis bien le bord supérieur des plateaux E : c’est lui qui touche le casque.']},

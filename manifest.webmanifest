@@ -1,6 +1,6 @@
 {
-  "name": "Support à bûches – plan complet",
-  "short_name": "Bûches",
+  "name": "Projets bois",
+  "short_name": "Projets bois",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

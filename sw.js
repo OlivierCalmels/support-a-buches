@@ -4,8 +4,8 @@
 const NOM = 'hors-ligne:/support-a-buches/'; // unique : tous les sites de oliviercalmels.github.io partagent le même stockage
 // Tous les fichiers du site. Un dossier s'écrit « dossier/ », pas « dossier/index.html ».
 const FICHIERS = [
-  './', '404.html', 'impression.css', 'parametres.js', 'qrcode.js', 'manifest.webmanifest',
-  'livret.enc', 'icon-192.png', 'icon-512.png',
+  './', '404.html', 'impression.css', 'style.css', 'parametres.js', 'qrcode.js', 'manifest.webmanifest',
+  'abri-bois/', 'abri-bois/livret.enc', 'casques/', 'icon-192.png', 'icon-512.png',
   'lib/three-0.160.0/three.module.min.js', 'lib/three-0.160.0/OrbitControls.js', 'lib/three-0.160.0/LICENSE'
 ].map(f => new URL(f, self.registration.scope).href);
 

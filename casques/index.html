@@ -55,13 +55,12 @@ td b{font-variant-numeric:tabular-nums}
 .alerte{border:2px solid #b3261e;border-radius:10px;padding:10px 14px;font-weight:600}
 .non{color:#b3261e}.oui{color:#17693f}
 .code{display:inline-block;min-width:1.7em;text-align:center;background:var(--bleu);color:#fff;border-radius:5px;font-weight:700}
-#gabarit svg{width:auto;max-width:100%}
-@media print{#s3d,#reglages,.etape .coche{display:none!important}#gabarit{break-before:page}.fig{border:0;padding:0}.code{border:1px solid #000}}
+@media print{#s3d,#reglages,.etape .coche{display:none!important}.fig{border:0;padding:0}.code{border:1px solid #000}}
 </style>
 <script type="importmap">{"imports":{"three":"../lib/three-0.160.0/three.module.min.js"}}</script>
 </head><body>
 <header class="in"><a href="../">Tous les projets</a><h1>Supports de casque</h1>
-<p>Une tablette avec deux supports, à accrocher sur des tasseaux à 45° (French cleats). Chaque casque se pose sur un plateau ovale, les protège-oreilles pendent de chaque côté.</p>
+<p>Une tablette inclinée vers le mur, à accrocher sur des tasseaux à 45° (French cleats). Les casques se posent dessus et leur arrière se cale contre le dosseret rembourré. Rien n’appuie à l’intérieur.</p>
 <ul class="kpi" id="kpi"></ul></header>
 <nav aria-label="Parties"><div><a href="#reglages">Mesures</a><a href="#s3d">3D</a><a href="#plans">Plans</a><a href="#decoupe">Découpe</a><a href="#montage">Montage</a><a href="#materiel">Matériel</a><a href="#solide">Solidité</a></div></nav>
 <main>
@@ -85,8 +84,8 @@ td b{font-variant-numeric:tabular-nums}
 <p>Écris le code au crayon sur chaque pièce dès qu’elle est coupée. Pour une coupe droite à la scie sauteuse, serre une règle ou un tasseau le long du trait et fais glisser la semelle contre lui.</p>
 <h3>Pièces</h3><div id="liste"></div>
 <h3>Tasseaux</h3><div id="tas"></div>
-<h3>Perçages</h3><p>Trous de 4 mm à travers la pièce, fraisés du côté où entre la vis.</p><div class="pieces" id="pieces"></div>
-<div id="gabarit"><h3>Gabarit du plateau ovale</h3><p id="ficelle"></p><p>Ou imprime la page à 100 %, sans ajustement à la page. La barre doit mesurer exactement 100 mm.</p><div class="fig" id="gab"></div></div></section>
+<h3>Perçages et tracés</h3><p>Trous de 4 mm à travers la pièce, fraisés du côté où entre la vis.</p><div class="pieces" id="pieces"></div>
+</section>
 
 <section id="montage"><h2>Montage</h2><p id="avance"></p><p>En couleur, ce que tu ajoutes à cette étape.</p><div id="etapes"></div></section>
 
@@ -104,11 +103,11 @@ const F={casque:[
  ['W','Largeur totale','Protège-oreilles compris, à l’endroit le plus large',240,180,340],
  ['Lc','Longueur de la coque','D’avant en arrière, sans la visière',280,200,360],
  ['V','Avancée de la visière','Ce qui dépasse devant la coque, visière baissée',60,0,200],
- ['Hi','Profondeur intérieure','Du fond du casque jusqu’au bas des protège-oreilles',190,110,320],
- ['Li','Longueur intérieure','Au niveau du bord du casque, mousses comprises',200,150,260],
- ['li','Largeur intérieure','Au niveau du bord, entre les mousses',160,120,220],
+ ['Ht','Hauteur du casque','Posé sur une table, du plateau au sommet',200,140,380],
+ ['hr','Hauteur sous l’arrière','Casque posé sur la table : vide entre la table et le bord arrière de la coque',50,0,160],
  ['kg','Poids d’un casque (g)','',700,200,2500]],
 bois:[
+ ['ang','Inclinaison (degrés)','Plus c’est incliné, mieux le casque se cale',15,8,25],
  ['ep','Épaisseur du bois','',18,{15:'15 mm',18:'18 mm'}],
  ['pl','Longueur de ton panneau','Dans le sens du fil',1200,300,3000],
  ['pw','Largeur de ton panneau','',400,150,1300],
@@ -117,46 +116,41 @@ bois:[
  ['th','Hauteur des tasseaux','Au plus haut du biseau',65,40,120],
  ['et','Épaisseur des tasseaux','',18,{15:'15 mm',18:'18 mm'}],
  ['mur','Nature du mur','',  '',{'':'Je ne sais pas encore',creux:'Parpaing ou brique creuse',brique:'Brique pleine',beton:'Béton',placo:'Placo',bois:'Bois'}]]};
-const CLE='support-a-buches:casques',DEF=()=>({...Object.fromEntries(Object.values(F).flat().map(f=>[f[0],f[3]])),coupe:{},etape:{}});
+const CLE='support-a-buches:casques',DEF=()=>({...Object.fromEntries(Object.values(F).flat().map(f=>[f[0],f[3]])),coupe:{},etape:{},plan:2});
 let S=DEF(),D;
-try{const v=JSON.parse(localStorage.getItem(CLE));if(v&&typeof v=='object'){S={...S,...v};for(const k of['coupe','etape'])if(!S[k]||typeof S[k]!='object')S[k]={}}}catch{}
+try{const v=JSON.parse(localStorage.getItem(CLE));if(v&&typeof v=='object'){S={...S,...v};for(const k of['coupe','etape'])if(!S[k]||typeof S[k]!='object')S[k]={};if(v.plan!==2){S.coupe={};S.etape={};S.plan=2}}}catch{} // plan 2 : tablette inclinée, les pièces cochées de l'ancien modèle ne valent plus
 const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch{}};
 const N=k=>{const f=Object.values(F).flat().find(f=>f[0]==k),v=parseFloat(S[k]);return isNaN(v)?f[3]:typeof f[4]=='object'?(v in f[4]?v:f[3]):Math.min(f[5],Math.max(f[4],v))};
 
 /* ---- Calcul : x vers la droite, y vers le haut, z depuis l'arrière du dosseret (le mur est à z = -et) ---- */
-const JEU=20,TRAIT=3,AIR=25,MM=4;
+const TRAIT=3,MOU=10; // trait de scie, épaisseur de la mousse du dosseret
 function calcul(){
- const d={};for(const k of['W','Lc','V','Hi','Li','li','kg','ep','pl','pw','g','pas','th','et'])d[k]=N(k);
- const ep=d.ep;
- d.eL=a5(d.Li*.75);d.el=a5(d.li*.7);                       // plateau ovale
- const r=Math.max(d.eL/d.Li,d.el/d.li);
- d.creux=110*(1-Math.sqrt(1-r*r));                          // du plateau au fond du casque
- d.hp=a5(d.Hi-d.creux+AIR-ep);                              // hauteur des poteaux
- d.d1=a5(d.el*.72);d.d2=a5(d.eL*.47);                       // les deux planches du poteau en T
- d.zc=a5(d.Lc/2+JEU);d.P=a5(d.zc+Math.max(60,d.eL*.35));    // centre du casque, profondeur de la tablette
- d.L=a5(2*d.W+d.g+40);
+ const d={};for(const k of['W','Lc','V','Ht','hr','kg','ang','ep','pl','pw','g','pas','th','et'])d[k]=N(k);
+ const ep=d.ep,al=d.al=d.ang*Math.PI/180,si=d.si=Math.sin(al),co=d.co=Math.cos(al),ta=si/co;
+ // Casque : demi-ellipse de demi-axes ra et rb, penchée de al vers le mur. (cz, cy) = centre de son bord.
+ const a=d.ra=d.Lc/2,b=d.rb=d.Ht-d.hr,ext=Math.hypot(a*co,b*si);
+ d.cz=ep+MOU+ext;
+ const c0=(d.cz+d.hr*si-ep)*ta+d.hr*co;                     // centre, au-dessus de l'arrière de la tablette
+ d.appui=c0+(b*b-a*a)*si*co/ext;                             // point où l'arrière touche la mousse
+ d.haut=a5(d.appui+30);                                     // dosseret au-dessus de la tablette
+ d.PB=a5((d.cz+a-20-ep)/co);                                // profondeur de la tablette, le long de la pente
+ d.L=a5(2*d.W+d.g+40);d.xc=[20+d.W/2,d.L-20-d.W/2];d.gx=[50,d.L-50];
  d.tk=d.th-d.et;d.vide=d.pas-d.th;d.leve=d.vide-d.tk;        // tasseau : côté court, vide entre deux, place pour lever
- d.hA=a5(d.tk+d.pas+23);d.hg=Math.min(140,d.hA-20);         // le dosseret s'appuie aussi sur le tasseau du dessous
- d.xc=[20+d.W/2,d.L-20-d.W/2];
- d.gx=[50,d.L-50];d.gd=d.P-ep-20;d.nez=25;d.yB=d.hA+ep;d.yE=d.yB+d.hp+ep;
- d.z1=d.zc-(ep+d.d2)/2;                                     // face arrière de D1
- d.total=d.yE+d.creux+30;d.avant=d.zc+d.Lc/2+d.V;d.tot=d.avant+d.et;
- d.hauts=[-1,0,1,2].map(i=>d.hA-d.tk+i*d.pas).filter(y=>y<=d.total);d.bas=Math.max(0,d.th-d.hauts[0]);d.lm=Math.max(600,d.L+20);
- const zD1=d.z1+ep/2,zD2=d.z1+ep+d.d2*.6,dx=a5(d.d1*.27);
- const post=d.xc.flatMap(x=>[[x-dx,zD1],[x+dx,zD1],[x,zD2]]);
+ d.hg=110;d.nez=25;d.Lg=d.PB-40;                             // gousset : côté mur, nez, longueur sous la tablette
+ d.hA=a5(Math.max(d.tk+d.pas+23,d.haut+ep/co+d.hg+5));       // le dosseret s'appuie aussi sur le tasseau du dessous
+ d.yr=d.hA-d.haut;d.yC=d.yr-ep/co;d.cy=d.yr+c0;
+ d.yf=d.yr+d.PB*si;d.zf=ep+d.PB*co;                          // bord avant de la tablette
+ d.total=d.cy+Math.hypot(a*si,b*co);d.avant=Math.max(d.zf+ep*si,d.cz+ext+d.V*co);d.tot=d.avant+d.et;
+ d.hauts=[-3,-2,-1,0,1,2,3].map(i=>d.hA-d.tk+i*d.pas).filter(y=>y>0&&y<=d.total);d.bas=Math.max(0,d.th-d.hauts[0]);d.lm=Math.max(600,d.L+20);
  const mx=Math.min(110,d.L/4),vF=[mx-30,a5(d.L*.32),d.L-a5(d.L*.32),d.L-mx+30];
+ const yv=d.hA-(d.yr-ep/2*co-ep*ta),yc=d.hA-d.yC;            // depuis le haut du dosseret
  d.P_=[
-  {c:'A',n:'Dosseret',q:1,l:d.L,w:d.hA,t:'Sous la tablette, contre les tasseaux du mur',fr:'Vue de l’arrière. Fraise de ce côté.',trous:d.gx.flatMap(x=>[[x,35],[x,d.hg-40]])},
-  {c:'B',n:'Tablette',q:1,l:d.L,w:d.P,t:'Bord arrière aligné sur l’arrière du dosseret',bas:'Bord côté mur',fr:'Vue du dessus. Fraise les 6 trous des poteaux par-dessous, les autres par-dessus.',trous:[...[mx,d.L/2,d.L-mx].map(x=>[x,ep/2]),...d.gx.flatMap(x=>[[x,ep+45],[x,ep+d.gd-55]]),...post]},
-  {c:'C',n:'Gousset',q:2,l:d.gd,w:d.hg,t:`Le nez, côté pointe, fait ${d.nez} mm de haut`,forme:'C',trous:[]},
-  {c:'D1',n:'Poteau, planche arrière',q:2,l:d.hp,w:d.d1,t:'Le fil du bois va de bas en haut',fr:'Fraise du côté opposé à D2.',trous:[[40,d.d1/2],[d.hp-40,d.d1/2]]},
-  {c:'D2',n:'Poteau, planche avant',q:2,l:d.hp,w:d.d2,t:'Le fil du bois va de bas en haut',trous:[]},
-  {c:'E',n:'Plateau ovale',q:2,l:d.eL,w:d.el,t:'Bords arrondis à la râpe puis au papier de verre',forme:'E',fr:'Vue du dessus, côté mur à gauche. Fraise par-dessus.',
-   trous:[[zD1-d.zc,-dx],[zD1-d.zc,dx],[zD2-d.zc,0]].map(([a,b])=>[a+d.eL/2,b+d.el/2])},
-  {c:'F',n:'Tasseau du support',q:1,l:d.L,w:d.th,t:`À couper dans un de tes tasseaux. Biseau à 45° en bas, pointe côté mur`,forme:'F',hors:1,fr:'Vue du côté mur, biseau en bas. Fraise de ce côté.',trous:vF.map(x=>[x,d.tk/2])}];
- // Débit : bandes dans la largeur du panneau, piles dans chaque bande, sens du fil respecté.
- // Les deux goussets sortent d'un seul rectangle. Le tasseau F vient d'un tasseau, pas du panneau.
- const blocs=[];d.P_.filter(p=>!p.hors).forEach(p=>{if(p.c=='C')blocs.push({p,l:p.l,w:d.hg+d.nez+TRAIT});else for(let i=0;i<p.q;i++)blocs.push({p,l:p.l,w:p.w,i})});
+  {c:'A',n:'Dosseret',q:1,l:d.L,w:d.hA,t:'Contre les tasseaux du mur, l’arrière des casques s’y appuie',fr:`Vue de l’arrière. Fraise de ce côté. Les 3 trous du milieu se percent en montant de ${nf(d.ang)}°, dans le sens de la tablette.`,trous:[...[mx,d.L/2,d.L-mx].map(x=>[x,yv]),...d.gx.flatMap(x=>[[x,yc+25],[x,yc+d.hg-25]])]},
+  {c:'B',n:'Tablette inclinée',q:1,l:d.L,w:d.PB,t:`Bord arrière coupé à ${nf(d.ang)}° si possible`,bas:'Bord côté mur',fr:'Vue du dessus. Fraise de ce côté.',trous:d.gx.flatMap(x=>[[x,45],[x,a5(d.Lg/2)],[x,d.Lg-40]])},
+  {c:'C',n:'Gousset',q:2,l:Math.round(d.Lg+d.hg*si),w:Math.round(d.hg*co),t:'Rectangle à couper, puis à tailler selon le tracé',forme:'C',trace:1,trous:[]},
+  {c:'F',n:'Tasseau du support',q:1,l:d.L,w:d.th,t:'À couper dans un de tes tasseaux. Biseau à 45° en bas, pointe côté mur',forme:'F',hors:1,fr:'Vue du côté mur, biseau en bas. Fraise de ce côté.',trous:vF.map(x=>[x,d.tk/2])}];
+ // Débit : bandes dans la largeur du panneau, piles dans chaque bande, sens du fil respecté. Le tasseau F vient d'un tasseau, pas du panneau.
+ const blocs=[];d.P_.filter(p=>!p.hors).forEach(p=>{for(let i=0;i<p.q;i++)blocs.push({p,l:p.l,w:p.w,i})});
  blocs.sort((a,b)=>b.w-a.w||b.l-a.l);d.trop=blocs.filter(b=>b.l>d.pl||b.w>d.pw).map(b=>b.p.c);
  d.pans=[];const placer=b=>{for(const n of d.pans)for(const q of n.bandes){
    const c=q.piles.find(c=>b.l<=c.l&&c.h+b.w<=q.w);if(c){n.b.push({...b,x:c.x,y:q.y+c.h});c.h+=b.w+TRAIT;return}
@@ -165,12 +159,12 @@ function calcul(){
   n.bandes.push({y:n.y,w:b.w,x:b.l+TRAIT,piles:[{x:0,l:b.l,h:b.w+TRAIT}]});n.b.push({...b,x:0,y:n.y});n.y+=b.w+TRAIT};
  blocs.filter(b=>b.l<=d.pl&&b.w<=d.pw).forEach(placer);
  d.vis=d.P_.filter(p=>!p.hors).reduce((s,p)=>s+p.q*p.trous.length,0);
- d.kgBois=(d.L*(d.hA+d.P)+d.gd*(d.hg+d.nez)+2*d.hp*(d.d1+d.d2)+2*Math.PI*d.eL*d.el/4)*ep*520e-9+d.L*(d.th+d.tk)/2*d.et*520e-9;
+ d.kgBois=(d.L*(d.hA+d.PB)+2*d.Lg*(d.hg+d.nez)/2)*ep*520e-9+d.L*(d.th+d.tk)/2*d.et*520e-9;
  d.visMur=Math.ceil((d.et+45)/10)*10;d.visF=Math.floor((ep+d.et-6)/5)*5;
  // Le biseau porte le poids ; le bas du dosseret pousse sur le tasseau du dessous.
  // À 45°, le tasseau du mur est tiré vers l'avant au moins autant qu'il porte. On ne compte que 2 vis sur 3.
- const bras=.9*(d.hA-d.tk-d.et/2-(d.hA-d.tk-d.pas)/2);
- d.effort=appui=>{const e=d.et/2,m=appui*(d.P+e)+2*d.kg/1000*(d.zc+e)+d.kgBois*(d.P*.5+e),v=appui+2*d.kg/1000+d.kgBois;return{vis:Math.hypot(Math.max(v,m/bras)/2,v/2),bascule:m/bras/v}};
+ const t1=d.hA-d.tk-d.pas,bras=.9*(d.hA-d.tk-d.et/2-(t1+Math.max(0,t1-d.th))/2);
+ d.effort=appui=>{const e=d.et/2,m=appui*(d.zf+e)+2*d.kg/1000*(d.cz+e)+d.kgBois*(d.zf*.45+e),v=appui+2*d.kg/1000+d.kgBois;return{vis:Math.hypot(Math.max(v,m/bras)/2,v/2),bascule:m/bras/v}};
  return d}
 
 /* ---- Dessins ---- */
@@ -185,43 +179,45 @@ const GRIS='#cbd5e0';
 // Coupes de tasseaux, vues de côté (z vers la droite). y = haut de la face avant.
 const tasMur=(y,Y)=>`<path d="M${-D.et} ${Y(y-D.th)}H0V${Y(y)}L${-D.et} ${Y(y-D.et)}z" fill="${GRIS}" stroke="#4a5a6c"/>`;
 const tasF=Y=>`<path d="M${-D.et} ${Y(D.hA)}H0V${Y(D.hA-D.tk)}L${-D.et} ${Y(D.hA-D.th)}z" fill="${PIN}" stroke="${BORD}"/>`;
-function plans(){const d=D,ep=d.ep,H=d.total,Y=y=>H-y,ry=d.yE+d.creux+30,bas=d.yE+d.creux-d.Hi;
- const m=95,q=d.bas,et=d.et;
- $('pF').innerHTML=dessin(-m,-45,d.L+m+25,H+q+100,t=>d.hauts.map(y=>rect(-10,Y(y),d.L+20,d.th,GRIS,'style="stroke:#4a5a6c"')+`<path d="M-10 ${Y(y-et)}h${d.L+20}" stroke="#4a5a6c" stroke-dasharray="4 4"/>`).join('')+d.xc.map(x=>`<path d="M${x-d.W/2+8} ${Y(ry-140)}v-10a${d.W/2-8} 130 0 0 1 ${d.W-16} 0v10z" ${fant}/><rect x="${x-d.W/2}" y="${Y(bas+100)}" width="42" height="100" rx="20" ${fant}/><rect x="${x+d.W/2-42}" y="${Y(bas+100)}" width="42" height="100" rx="20" ${fant}/>`+
-   rect(x-d.d1/2,Y(d.yB+d.hp),d.d1,d.hp)+rect(x-ep/2,Y(d.yB+d.hp),ep,d.hp)+rect(x-d.el/2,Y(d.yE),d.el,ep)).join('')+
-  rect(0,Y(d.hA),d.L,d.hA)+d.gx.map(x=>rect(x-ep/2,Y(d.hA),ep,d.hg)).join('')+rect(0,Y(d.yB),d.L,ep)+
-  cH(0,d.L,H+q+40,t)+cH(d.xc[0],d.xc[1],H-d.hA/2+8,t)+cV(Y(d.hA),H,-20,t)+cV(Y(d.yE),Y(d.yB),-20,t)+cV(0,H,-62,t,'≈ '+nf(H)));
- $('pC').innerHTML=dessin(-m-et,-50,d.tot+m+25,H+q+105,t=>`<path d="M${-et-4} -20V${H+q+10}" stroke="#8b97a6" stroke-width="7"/>${d.hauts.map(y=>tasMur(y,Y)).join('')}${tasF(Y)}<path d="M${d.zc-d.Lc/2} ${Y(ry-140)}v-10a${d.Lc/2} 130 0 0 1 ${d.Lc} 0v10z" ${fant}/><path d="M${d.zc+d.Lc*.42} ${Y(ry-75)}Q${d.avant} ${Y(ry-100)} ${d.avant} ${Y(ry-185)}L${d.zc+d.Lc*.44} ${Y(ry-150)}z" ${fant}/><rect x="${d.zc-40}" y="${Y(bas+100)}" width="80" height="100" rx="34" ${fant}/>`+
-  rect(0,Y(d.hA),ep,d.hA)+`<path d="M${ep} ${Y(d.hA)}h${d.gd}v${d.nez}L${ep} ${Y(d.hA-d.hg)}z" fill="${PIN}" stroke="${BORD}"/>`+rect(0,Y(d.yB),d.P,ep)+rect(d.z1,Y(d.yB+d.hp),ep,d.hp)+rect(d.z1+ep,Y(d.yB+d.hp),d.d2,d.hp)+rect(d.zc-d.eL/2,Y(d.yE),d.eL,ep)+
-  cH(0,d.P,H+q+40,t)+cH(-et,d.avant,-22,t,'≈ '+nf(d.tot))+cV(Y(bas),Y(d.yB),d.avant+5,t,nf(bas-d.yB))+cV(Y(d.hA),H,-et-25,t)+cV(Y(d.yE),Y(d.yB),-et-25,t)+cV(0,H,-et-65,t,'≈ '+nf(H)));
- $('pD').innerHTML=dessin(-m,-et-15,d.L+m+25,d.tot+80,t=>`<path d="M-20 ${-et-4}H${d.L+20}" stroke="#8b97a6" stroke-width="7"/>`+rect(-10,-et,d.L+20,et,GRIS,'style="stroke:#4a5a6c"')+rect(0,0,d.L,d.P)+d.xc.map(x=>`<ellipse cx="${x}" cy="${d.zc}" rx="${d.el/2}" ry="${d.eL/2}" fill="${PIN}" stroke="${BORD}"/><path d="M${x-d.d1/2} ${d.z1}h${d.d1}v${ep}H${x+ep/2}v${d.d2}h${-ep}v${-d.d2}H${x-d.d1/2}z" fill="none" stroke="${BORD}" stroke-dasharray="5 4"/><ellipse cx="${x}" cy="${d.zc}" rx="${d.W/2-8}" ry="${d.Lc/2}" ${fant}/>`).join('')+
-  cH(0,d.L,d.avant+45,t)+cV(0,d.P,-20,t)+cV(0,d.zc,d.L/2+t*.7,t)+cV(-et,d.avant,-62,t,'≈ '+nf(d.tot)));
+const poly=(pts,c=PIN)=>`<path d="M${pts.map(p=>p.join(' ')).join('L')}z" fill="${c}" stroke="${BORD}"/>`;
+// Points utiles de la tablette et du gousset dans la coupe (z, y).
+const coupeB=d=>[[d.ep,d.yr],[d.zf,d.yf],[d.zf+d.ep*d.si,d.yf-d.ep*d.co],[d.ep+d.ep*d.si,d.yr-d.ep*d.co]];
+const coupeC=d=>{const z=d.ep+d.Lg*d.co,y=d.yC+d.Lg*d.si;return[[d.ep,d.yC],[z,y],[z+d.nez*d.si,y-d.nez*d.co],[d.ep,d.yC-d.hg]]};
+function plans(){const d=D,ep=d.ep,H=d.total,Y=y=>H-y,m=95,q=d.bas,et=d.et,P=l=>l.map(([z,y])=>[z,Y(y)]),yb=d.yf-ep*d.co;
+ $('pF').innerHTML=dessin(-m,-45,d.L+m+25,H+q+100,t=>d.hauts.map(y=>rect(-10,Y(y),d.L+20,d.th,GRIS,'style="stroke:#4a5a6c"')+`<path d="M-10 ${Y(y-et)}h${d.L+20}" stroke="#4a5a6c" stroke-dasharray="4 4"/>`).join('')+
+  rect(0,Y(d.hA),d.L,d.hA)+d.xc.map(x=>`<path d="M${x-d.W/2+8} ${Y(d.cy)}A${d.W/2-8} ${d.total-d.cy} 0 0 1 ${x+d.W/2-8} ${Y(d.cy)}z" ${fant}/>`+[x-d.W/2,x+d.W/2-42].map(u=>`<rect x="${u}" y="${Y(d.cy+50)}" width="42" height="${50+d.hr}" rx="20" ${fant}/>`).join('')).join('')+
+  d.gx.map(x=>rect(x-ep/2,Y(yb),ep,yb-d.yC+d.hg)).join('')+rect(0,Y(d.yf),d.L,ep*d.co)+
+  cH(0,d.L,H+q+40,t)+cV(Y(d.hA),H,-20,t)+cV(0,H,-62,t,'≈ '+nf(H)));
+ const a=d.ra,b=d.rb;
+ $('pC').innerHTML=dessin(-m-et,-50,d.tot+m+45,H+q+105,t=>`<path d="M${-et-4} -20V${H+q+10}" stroke="#8b97a6" stroke-width="7"/>${d.hauts.map(y=>tasMur(y,Y)).join('')}${tasF(Y)}`+
+  `<g transform="translate(${d.cz} ${Y(d.cy)}) rotate(${-d.ang})"><path d="M${-a} 0A${a} ${b} 0 0 1 ${a} 0z" ${fant}/><rect x="-45" y="-50" width="80" height="${50+d.hr}" rx="32" ${fant}/><path d="M${a*.84} ${-b*.54}Q${a+d.V} ${-b*.5} ${a+d.V} ${Math.min(20,d.hr)}L${a} 0z" ${fant}/></g>`+
+  rect(0,Y(d.hA),ep,d.hA)+poly(P(coupeC(d)))+poly(P(coupeB(d)))+rect(ep,Y(d.hA),MOU,d.haut,'#5d6b7c')+
+  cH(0,d.zf+ep*d.si,H+q+40,t)+cH(-et,d.avant,-22,t,'≈ '+nf(d.tot))+cV(Y(d.hA),H,-et-25,t)+cV(0,H,-et-65,t,'≈ '+nf(H))+cV(Y(d.hA),Y(d.yr),d.zf+t*2.6,t,nf(d.haut))+txt(d.zf-5,Y(d.yC-d.hg*.35),'pente '+nf(d.ang)+'°',`style="fill:${BLEU}" font-weight="600"`));
+ $('pD').innerHTML=dessin(-m,-et-15,d.L+m+25,d.tot+80,t=>`<path d="M-20 ${-et-4}H${d.L+20}" stroke="#8b97a6" stroke-width="7"/>`+rect(-10,-et,d.L+20,et,GRIS,'style="stroke:#4a5a6c"')+rect(0,0,d.L,ep)+rect(0,ep,d.L,d.zf-ep)+rect(0,ep,d.L,MOU,'#5d6b7c')+
+  d.gx.map(x=>`<rect x="${x-ep/2}" y="${ep}" width="${ep}" height="${d.Lg*d.co}" fill="none" stroke="${BORD}" stroke-dasharray="5 4"/>`).join('')+d.xc.map(x=>`<ellipse cx="${x}" cy="${d.cz}" rx="${d.W/2-8}" ry="${d.cz-ep-MOU}" ${fant}/>`).join('')+
+  cH(0,d.L,d.avant+45,t)+cH(d.xc[0],d.xc[1],d.cz,t)+cV(0,d.zf,-20,t)+cV(-et,d.avant,-62,t,'≈ '+nf(d.tot)));
  // Détail de l'accrochage : le tasseau qui porte, celui du dessus, et le haut du support.
  const y0=d.hA-d.tk,y1=y0+d.pas,bd=y0-d.th-25,T=y=>y1-y;
- $('pT').innerHTML=dessin(-et-95,-22,et+215,y1-bd+30,t=>`<path d="M${-et-3} -14V${T(bd)}" stroke="#8b97a6" stroke-width="6"/>`+tasMur(y0,T)+tasMur(y1,T)+tasF(T)+rect(0,T(d.hA),ep,d.hA-bd)+rect(0,T(d.yB),70,ep)+
-  txt(-et/2,T(d.hA-d.tk/2),'F','font-weight="700"')+txt(ep/2,T(y0-d.th/2),'A','font-weight="700"')+txt(52,T(d.hA+ep/2),'B','font-weight="700"')+
-  cV(T(y1),T(y0),-et-62,t)+cV(T(y1-et),T(y1-d.th),-et-20,t)+cV(T(y1-d.th),T(y0),-et-20,t)+cV(T(y1),T(y1-d.th),t*1.9,t)+cV(T(y1-d.th),T(d.hA),100,t),22);
+ $('pT').innerHTML=dessin(-et-95,-22,et+215,y1-bd+30,t=>`<path d="M${-et-3} -14V${T(bd)}" stroke="#8b97a6" stroke-width="6"/>`+tasMur(y0,T)+tasMur(y1,T)+tasF(T)+rect(0,T(d.hA),ep,d.hA-bd)+
+  txt(-et/2,T(d.hA-d.tk/2),'F','font-weight="700"')+txt(ep/2,T(y0-d.th/2),'A','font-weight="700"')+
+  cV(T(y1),T(y0),-et-62,t)+cV(T(y1-et),T(y1-d.th),-et-20,t)+cV(T(y1-d.th),T(y0),-et-20,t)+cV(T(y1),T(y1-d.th),t*1.9,t)+cV(T(y1-d.th),T(d.hA),t*1.9,t),22);
  $('pTt').textContent=`En gris, les tasseaux du mur. Le pas est de ${nf(d.pas)} mm et le vide de ${nf(d.vide)} mm. Il reste ${nf(d.leve)} mm au-dessus de F : il suffit de lever le support de ${nf(et)} mm pour le décrocher.`}
 const trous=p=>p.trous.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${Math.max(3,p.l/110)}" fill="#1b2430"/>`).join('')+(p.mur||[]).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="#fff" stroke="#1b2430" stroke-width="2"/><circle cx="${x}" cy="${y}" r="4" fill="none" stroke="#1b2430" stroke-width="2"/>`).join('');
-const contour=p=>p.forme=='E'?`<ellipse cx="${p.l/2}" cy="${p.w/2}" rx="${p.l/2}" ry="${p.w/2}" fill="${PIN}" stroke="${BORD}"/>`:p.forme=='C'?`<path d="M0 0H${p.l}V${D.nez}L0 ${p.w}z" fill="${PIN}" stroke="${BORD}"/>`:rect(0,0,p.l,p.w)+(p.forme=='F'?`<path d="M0 ${D.tk}H${p.l}" stroke="${BORD}" stroke-dasharray="8 6"/>`:'');
+const contour=p=>p.forme=='E'?`<ellipse cx="${p.l/2}" cy="${p.w/2}" rx="${p.l/2}" ry="${p.w/2}" fill="${PIN}" stroke="${BORD}"/>`:p.forme=='C'?`<path d="M${D.hg*D.si} 0H${p.l}V${D.nez}L0 ${p.w}z" fill="${PIN}" stroke="${BORD}"/>`:rect(0,0,p.l,p.w)+(p.forme=='F'?`<path d="M0 ${D.tk}H${p.l}" stroke="${BORD}" stroke-dasharray="8 6"/>`:'');
 function decoupe(){const d=D;
  $('decT').textContent=`${d.pans.length} panneau${d.pans.length>1?'x':''} de ${nf(d.pl)} × ${nf(d.pw)} mm en ${d.ep} mm. Le plan laisse ${TRAIT} mm entre les pièces pour le trait de scie. Le fil du bois suit la longueur du panneau. Le tasseau F n’est pas dessus : il se coupe dans un de tes tasseaux.`;
  $('panneaux').innerHTML=d.pans.map(n=>'<div class="fig">'+dessin(-70-d.pl*.02,-20-d.pl*.06,d.pl+80+d.pl*.02,d.pw+30+d.pl*.06,t=>rect(0,0,d.pl,d.pw,'#f4f6f8','style="stroke:#8b97a6"')+n.b.map(b=>{const g=s=>`<g transform="translate(${b.x} ${b.y})">${s}</g>`;
-   if(b.p.c=='C')return g(contour(b.p)+`<path d="M${b.l} ${d.nez+TRAIT}V${b.w}H0V${d.hg+TRAIT}z" fill="${PIN}" stroke="${BORD}"/>`+txt(b.l*.3,b.w*.28,'C','font-weight="700"')+txt(b.l*.7,b.w*.74,'C','font-weight="700"'));
-   return g((b.p.forme=='E'?rect(0,0,b.l,b.w,'none','stroke-dasharray="4 4"'):'')+contour(b.p)+txt(b.l/2,b.w/2-t*.45,b.p.c,'font-weight="700"')+txt(b.l/2,b.w/2+t*.55,`${nf(b.l)} × ${nf(b.w)}`,`font-size="${t*.72}"`))}).join('')+cH(0,d.pl,-14,t)+cV(0,d.pw,-20,t),34)+'</div>').join('');
+   return g((b.p.trace?rect(0,0,b.l,b.w,'none','stroke-dasharray="4 4"'):'')+contour(b.p)+txt(b.l*(b.p.trace?.4:.5),b.w*(b.p.trace?.35:.5)-(b.p.trace?0:t*.45),b.p.c,'font-weight="700"')+txt(b.l/2,b.w/2+t*.55,b.p.trace?'':`${nf(b.l)} × ${nf(b.w)}`,`font-size="${t*.72}"`))}).join('')+cH(0,d.pl,-14,t)+cV(0,d.pw,-20,t),34)+'</div>').join('');
  $('liste').innerHTML='<table><tr><th>Pièce</th><th>Longueur × largeur</th><th>Coupées</th></tr>'+d.P_.map(p=>`<tr><td><span class="code">${p.c}</span> ${p.n}<div class="doux">${p.t}</div></td><td><b>${nf(p.l)} × ${nf(p.w)}</b></td><td>${Array.from({length:p.q},(_,i)=>`<input type="checkbox" class="cp" data-k="${p.c}-${i}" aria-label="${p.c} numéro ${i+1} coupée" style="width:26px;height:26px;min-height:0;margin:0 6px 0 0" ${S.coupe[p.c+'-'+i]?'checked':''}>`).join('')}</td></tr>`).join('')+'</table>';
  const u=a=>[...new Set(a.map(v=>Math.round(v*2)/2))].sort((a,b)=>a-b);
- $('pieces').innerHTML=d.P_.filter(p=>p.trous.length).map(p=>{const q=l=>l.map(([x,y])=>`(${nf(x)} ; ${nf(y)})`).join(', '),mg=p.l*.16+14,ec=p.w<90?.6:1;
-  return `<div><h3><span class="code">${p.c}</span> ${p.n}</h3><div class="fig">`+dessin(-mg,-mg*.75,p.l+mg*1.15,p.w+mg*1.6,t=>contour(p)+trous(p)+cH(0,p.l,p.w+mg*.65,t)+cV(0,p.w,-mg*.55,t)+(p.bas?txt(p.l/2,-t*.9,p.bas):''),26)+`</div><p class="doux">${p.fr}</p><p class="doux">Trous, en mm depuis la gauche puis depuis le haut du dessin : ${q(p.trous)}${p.mur?'. Fixation au mur : '+q(p.mur):''}.</p></div>`}).join('');
- const a=d.eL/2,b=d.el/2,c=Math.sqrt(Math.max(0,a*a-b*b)),e=d.P_.find(p=>p.c=='E');
+ $('pieces').innerHTML=d.P_.filter(p=>p.trous.length||p.trace).map(p=>{const q=l=>l.map(([x,y])=>`(${nf(x)} ; ${nf(y)})`).join(', '),mg=p.l*.16+14,ec=p.w<90?.6:1;
+  return `<div><h3><span class="code">${p.c}</span> ${p.n}</h3><div class="fig">`+dessin(-mg,-mg*.75,p.l+mg*(p.trace?1.6:1.15),p.w+mg*1.6,t=>contour(p)+trous(p)+cH(0,p.l,p.w+mg*.65,t)+cV(0,p.w,-mg*.55,t)+(p.bas?txt(p.l/2,-t*.9,p.bas):'')+(p.trace?cH(0,d.hg*d.si,-t*.7,t)+cV(0,d.nez,p.l+t*1.5,t):''),26)+`</div>${p.trace?`<p class="doux">Bord du haut : sous la tablette. Côté gauche, en biais : contre le dosseret, ${nf(d.hg)} mm de long. Marque un point à ${nf(d.hg*d.si)} mm du coin haut gauche, puis relie-le au coin bas gauche. À droite, descends de ${nf(d.nez)} mm, puis relie au coin bas gauche. Sers-toi du premier gousset pour tracer le second : ils doivent être identiques.</p></div>`:`<p class="doux">${p.fr}</p><p class="doux">Trous, en mm depuis la gauche puis depuis le haut du dessin : ${q(p.trous)}${p.mur?'. Fixation au mur : '+q(p.mur):''}.</p></div>`}`}).join('');
  $('tas').innerHTML=`<p>Mêmes cotes pour le garage et le sous-sol.</p><table><tr><td>Hauteur, au plus haut du biseau</td><td><b>${nf(d.th)} mm</b></td></tr><tr><td>Hauteur là où l’épaisseur est entière</td><td><b>${nf(d.tk)} mm</b></td></tr><tr><td>Pas, d’un haut de biseau au suivant</td><td><b>${nf(d.pas)} mm</b></td></tr><tr><td>Cale d’écartement à glisser entre deux tasseaux</td><td><b>${nf(d.vide)} mm</b></td></tr><tr><td>Longueur minimale au mur pour ce support</td><td><b>${nf(d.lm)} mm</b></td></tr><tr><td>Nombre de tasseaux pour 2 m de haut</td><td><b>${Math.floor(2000/d.pas)+1}</b></td></tr></table><p>Pour en tirer deux d’un coup : une planche de ${nf(d.th+d.tk+4)} mm de large, coupée à 45° sur toute la longueur. Une scie circulaire guidée ou une scie sur table sera plus précise que la scie sauteuse.</p>`;
- $('ficelle').textContent=`Pour le tracer sans imprimer : trace deux axes en croix, plante deux clous sur le grand axe à ${nf(c)} mm de chaque côté du centre, noue une boucle de ficelle de ${nf(2*a+2*c)} mm autour, puis tourne avec un crayon en gardant la ficelle tendue. L’ovale fait ${nf(d.eL)} × ${nf(d.el)} mm.`;
- $('gab').innerHTML=`<svg width="${d.eL+10}mm" height="${d.el+25}mm" viewBox="-5 -5 ${d.eL+10} ${d.el+25}" font-family="system-ui,sans-serif" font-size="5" stroke-width=".4"><ellipse cx="${a}" cy="${b}" rx="${a}" ry="${b}" fill="none" stroke="#000"/><path d="M0 ${b}H${2*a}M${a} 0V${2*b}" stroke="#777" stroke-dasharray="3 2"/>${e.trous.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="none" stroke="#000"/>`).join('')}<path d="M${a-50} ${2*b+8}h100m0 -3v6m-100 0v-6" stroke="#000" fill="none"/>${txt(a,2*b+13,'100 mm')}${txt(12,b-4,'côté mur','font-size="4"')}</svg>`;
  document.querySelectorAll('.cp').forEach(c=>c.onchange=()=>{S.coupe[c.dataset.k]=c.checked;garder()})}
 
 /* ---- 3D ---- */
 let R3,scene,cam,orb,pieces=[],casques=[],murs=[];
-const COUL={A:'#d9a956',B:'#ecc987',C:'#c9923f',D1:'#dcb068',D2:'#e8c27b',E:'#f3d79f',F:'#b97f33'};
+const COUL={A:'#d9a956',B:'#ecc987',C:'#c9923f',F:'#b97f33'};
 function piece(c,geo,pos,ecl,etape,rot){const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:COUL[c],roughness:.8}));
  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo,30),new THREE.LineBasicMaterial({color:BORD})));
  if(rot)m.rotation.set(...rot);m.userData={c,pos:new THREE.Vector3(...pos),ecl:new THREE.Vector3(...ecl),etape};m.position.copy(m.userData.pos);scene.add(m);pieces.push(m)}
@@ -230,48 +226,41 @@ function modele(){const d=D,ep=d.ep,x0=d.L/2,B=(...a)=>new THREE.BoxGeometry(...
  const prof=(pts,l)=>{const s=new THREE.Shape();pts.forEach(([a,b],i)=>i?s.lineTo(a,b):s.moveTo(a,b));s.closePath();return new THREE.ExtrudeGeometry(s,{depth:l,bevelEnabled:false})},et=d.et;
  piece('F',prof([[-et,-d.th],[0,-d.tk],[0,0],[-et,0]],d.L),[x0,d.hA,0],[0,0,-170],3,[0,-Math.PI/2,0]);
  const gm=prof([[-et,-d.th],[0,-d.th],[0,0],[-et,-et]],d.lm);d.hauts.forEach(y=>{const m=new THREE.Mesh(gm,new THREE.MeshStandardMaterial({color:'#aebccc',roughness:.9}));m.add(new THREE.LineSegments(new THREE.EdgesGeometry(gm,30),new THREE.LineBasicMaterial({color:'#4a5a6c'})));m.rotation.y=-Math.PI/2;m.position.set(d.lm/2,y,0);scene.add(m);murs.push(m)});
- piece('A',B(d.L,d.hA,ep),[0,d.hA/2,ep/2],[0,0,-90],3);
- piece('B',B(d.L,ep,d.P),[0,d.hA+ep/2,d.P/2],[0,60,0],4);
- const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(0,d.hg);s.lineTo(d.gd,d.hg);s.lineTo(d.gd,d.hg-d.nez);s.closePath();
- const gc=new THREE.ExtrudeGeometry(s,{depth:ep,bevelEnabled:false});
- d.gx.forEach(x=>piece('C',gc,[x-x0+ep/2,d.hA-d.hg,ep],[0,-50,40],3,[0,-Math.PI/2,0]));
- const e=new THREE.Shape();e.absellipse(0,0,d.el/2,d.eL/2,0,Math.PI*2);const ge=new THREE.ExtrudeGeometry(e,{depth:ep,bevelEnabled:false,curveSegments:40});
- d.xc.forEach(x=>{piece('D1',B(d.d1,d.hp,ep),[x-x0,d.yB+d.hp/2,d.z1+ep/2],[0,120,-40],1);piece('D2',B(ep,d.hp,d.d2),[x-x0,d.yB+d.hp/2,d.z1+ep+d.d2/2],[0,120,40],1);
-  piece('E',ge,[x-x0,d.yB+d.hp,d.zc],[0,190,0],2,[-Math.PI/2,0,0]);
-  const g=new THREE.Group(),M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.45,side:2,...o}),fond=d.yE+d.creux+30,add=(geo,m,p,sc)=>{const o=new THREE.Mesh(geo,m);o.position.set(...p);o.scale.set(...sc);g.add(o);return o};
-  const w=d.W/2-8,l=d.Lc/2,q=fond-140;
-  add(new THREE.SphereGeometry(1,40,20,0,Math.PI*2,0,Math.PI/2),M('#2b62ad'),[0,q,0],[w,140,l]);
-  add(new THREE.TorusGeometry(1,.05,10,48).rotateX(Math.PI/2),M('#16345f'),[0,q,0],[w*.96,90,l*.96]);
+ piece('A',B(d.L,d.hA,ep),[0,d.hA/2,ep/2],[0,0,-90],1);
+ piece('B',B(d.L,ep,d.PB),[0,d.yr+d.PB/2*d.si-ep/2*d.co,ep+d.PB/2*d.co+ep/2*d.si],[0,110,30],2,[-d.al,0,0]);
+ const gc=prof(coupeC(d),ep);d.gx.forEach(x=>piece('C',gc,[x-x0+ep/2,0,0],[0,-50,60],1,[0,-Math.PI/2,0]));
+ d.xc.forEach(x=>{const g=new THREE.Group(),M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.45,side:2,...o}),add=(geo,m,p,sc)=>{const o=new THREE.Mesh(geo,m);o.position.set(...p);o.scale.set(...sc);g.add(o)},w=d.W/2-8,a=d.ra,b=d.rb;
+  add(new THREE.SphereGeometry(1,40,20,0,Math.PI*2,0,Math.PI/2),M('#2b62ad'),[0,0,0],[w,b,a]);
+  add(new THREE.TorusGeometry(1,.05,10,48).rotateX(Math.PI/2),M('#16345f'),[0,0,0],[w*.96,90,a*.96]);
   // visière : bande courbe devant la coque
-  add(new THREE.CylinderGeometry(.93,1,1,32,1,true,-1.05,2.1),M('#9cc4ec',{transparent:true,opacity:.5}),[0,q+40,0],[w+4,95,l+d.V]);
-  const bas=d.yE+d.creux-d.Hi;for(const c of[-1,1])add(new THREE.SphereGeometry(1,24,16),M('#16345f'),[c*(d.W/2-15),bas+(q+15-bas)/2,-5],[15,Math.max(20,(q+15-bas)/2),42]);
-  g.position.set(x-x0,0,d.zc);scene.add(g);casques.push(g)});
+  add(new THREE.CylinderGeometry(.93,1,1,32,1,true,-1.05,2.1),M('#9cc4ec',{transparent:true,opacity:.5}),[0,45-Math.min(20,d.hr)/2,0],[w+4,90,a+d.V]);
+  for(const c of[-1,1])add(new THREE.SphereGeometry(1,24,16),M('#16345f'),[c*(d.W/2-15),(30-d.hr)/2,-5],[15,(30+d.hr)/2,42]);
+  g.rotation.x=-d.al;g.userData.y=d.cy;g.position.set(x-x0,d.cy,d.cz);scene.add(g);casques.push(g)});
  images();eclater()}
-function eclater(){const v=+$('ecl').value;pieces.forEach(p=>p.position.copy(p.userData.pos).addScaledVector(p.userData.ecl,v));casques.forEach(c=>{c.visible=$('voir').checked;c.position.y=v*300});murs.forEach(m=>{m.visible=$('voirT').checked;m.position.z=-v*330});dessiner()}
+function eclater(){const v=+$('ecl').value;pieces.forEach(p=>p.position.copy(p.userData.pos).addScaledVector(p.userData.ecl,v));casques.forEach(c=>{c.visible=$('voir').checked;c.position.y=c.userData.y+v*260});murs.forEach(m=>{m.visible=$('voirT').checked;m.position.z=-v*330});dessiner()}
 function taille(){const c=$('c3'),w=c.clientWidth,h=c.clientHeight;if(!w)return;R3.setPixelRatio(Math.min(devicePixelRatio,2));R3.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dessiner()}
 let prevu=0;const dessiner=()=>{if(R3&&!prevu)prevu=requestAnimationFrame(()=>{prevu=0;R3.render(scene,cam)})};
-function vue(v){const p={q:[.75,.5,1.05],f:[0,.05,1],c:[1,.05,.01],b:[.5,-.75,.9]}[v],c=new THREE.Vector3(0,D.total*.5,D.P*.5),k=Math.max(D.total,D.L/cam.aspect)*2.35;cam.position.set(...p).normalize().multiplyScalar(k).add(c);orb.target.copy(c);orb.update();dessiner()}
+function vue(v){const p={q:[.75,.5,1.05],f:[0,.05,1],c:[1,.05,.01],b:[.5,-.75,.9]}[v],c=new THREE.Vector3(0,D.total*.5,D.zf*.5),k=Math.max(D.total,D.L/cam.aspect)*2.35;cam.position.set(...p).normalize().multiplyScalar(k).add(c);orb.target.copy(c);orb.update();dessiner()}
 /* Étapes : le même modèle, photographié pièce par pièce. */
-const ETAPES=()=>{const d=D,e=d.ep;return[
- {t:'Percer et poncer',v:'toutes',ecl:1,p:['Perce les trous de 4 mm indiqués dans « Perçages », puis fraise-les pour noyer les têtes de vis.','Ponce les faces et casse toutes les arêtes. Arrondis bien le bord supérieur des plateaux E : c’est lui qui touche le casque.']},
- {t:'Assembler les deux poteaux en T',v:[1],p:[`Colle le chant de D2 au milieu de la face de D1. Les deux planches ont la même hauteur, ${nf(d.hp)} mm : aligne-les sur une surface plane.`,'Perce des avant-trous de 2,5 mm dans D2, à travers les trous de D1, puis pose 2 vis par poteau. Le chant est étroit : perce bien au centre.']},
- {t:'Fixer les plateaux sur les poteaux',v:[2],avec:[1],p:['Colle, avant-trous de 2,5 mm, puis 3 vis par le dessus. D1 se place du côté marqué « côté mur » sur le gabarit.','Les têtes de vis doivent être sous la surface, pour ne pas abîmer les mousses du casque.']},
- {t:'Visser les goussets et le tasseau au dosseret',v:[3],p:[`Trace l’axe des goussets sur A, à ${nf(d.gx[0])} mm de chaque extrémité. Colle C contre A, bien d’équerre, bord supérieur aligné.`,'Avant-trous de 2,5 mm, puis 2 vis par gousset depuis l’arrière du dosseret. Noie bien les têtes : F passe par-dessus.',`Colle F à l’arrière de A, bords supérieurs alignés, biseau en bas et pointe côté mur. Ajoute 4 vis de 4 × ${d.visF} mm, pas plus longues : elles traverseraient le dosseret.`]},
- {t:'Poser la tablette',v:[4],avec:[3],p:['Encolle le dessus de A et des goussets. Pose B avec son bord arrière aligné sur l’arrière du dosseret.','Avant-trous, puis 3 vis dans le dosseret et 2 vis dans chaque gousset, par le dessus. Vérifie l’équerre avant de serrer.']},
- {t:'Fixer les poteaux par-dessous',v:[1,2],avec:[3,4],p:[`Centre chaque poteau à ${nf(d.xc[0])} mm du bord de la tablette et à ${nf(d.zc)} mm de son bord arrière, D1 côté mur.`,'Colle, fais tenir par un serre-joint ou par quelqu’un, puis pose 3 vis par poteau depuis le dessous de la tablette.']},
- {t:'Protéger le bois',v:[],avec:[1,2,3,4],p:['Laisse sécher la colle 24 h. Passe 2 couches de vernis à l’eau : un garage est humide, et les casques peuvent être mouillés.','Recouvre le dessus et le bord des plateaux de mousse souple d’environ 10 mm : le bois nu finirait par marquer les mousses du casque. Prends un vernis à l’eau bien sec et une mousse sans colle à solvant, car les solvants attaquent le polystyrène des casques.']},
+const ETAPES=()=>{const d=D,ep=d.ep;return[
+ {t:'Essayer la pente avant de couper',v:[],avec:[1,2],casques:1,p:[`Pose une planche contre un mur et cale son bord avant ${nf(d.PB*d.si)} mm plus haut que son bord arrière, pour une planche de ${nf(d.PB)} mm.`,'Pose un casque dessus, l’arrière contre le mur. Il doit rester calé tout seul, sans basculer vers l’avant ni écraser les protège-oreilles. Essaie aussi visière baissée.','S’il bascule ou glisse, change l’inclinaison dans « Mesures » et recommence.']},
+ {t:'Percer et poncer',v:[1,2,3],ecl:1,p:['Perce les trous de 4 mm indiqués dans « Perçages et tracés », puis fraise-les pour noyer les têtes de vis.','Ponce les faces et casse toutes les arêtes, surtout celles du bord avant de la tablette.']},
+ {t:'Visser les goussets au dosseret',v:[1],ec:.6,p:[`Trace l’axe des goussets sur A, à ${nf(d.gx[0])} mm de chaque extrémité. Le haut de chaque gousset arrive à ${nf(d.hA-d.yC)} mm du haut du dosseret, côté avant.`,'Colle, avant-trous de 2,5 mm, puis 2 vis par gousset depuis l’arrière du dosseret. Pose la tablette dessus à blanc : elle doit toucher les deux goussets.']},
+ {t:'Fixer la tablette',v:[2],avec:[1],ec:.5,p:[`Encolle le dessus des goussets et le bord arrière de B. Si tu l’as coupé droit, un jeu d’environ ${nf(ep*d.si)} mm reste dessous : ce n’est pas grave.`,`Avant-trous, puis 3 vis par gousset par le dessus. Ajoute 3 vis depuis l’arrière du dosseret, en perçant en montant de ${nf(d.ang)}° pour rester au milieu de l’épaisseur de B.`]},
+ {t:'Fixer le tasseau derrière le dosseret',v:[3],avec:[1,2],ec:.5,dos:1,p:[`Colle F à l’arrière de A, bords supérieurs alignés, biseau en bas et pointe côté mur. Ajoute 4 vis de 4 × ${d.visF} mm, pas plus longues : elles traverseraient le dosseret.`]},
+ {t:'Protéger le bois et les casques',v:[],avec:[1,2,3],p:['Laisse sécher la colle 24 h. Passe 2 couches de vernis à l’eau : un garage est humide, et les casques peuvent être mouillés.',`Colle une bande de mousse souple de ${MOU} mm sur les ${nf(d.haut)} mm du dosseret qui dépassent de la tablette, et de la feutrine sur la tablette. Choisis des produits sans colle à solvant, car les solvants attaquent le polystyrène des casques.`]},
  {t:'Poser les tasseaux au mur',v:[],mur:1,p:['Vérifie au détecteur qu’aucun câble ou tuyau ne passe là. Porte des lunettes.',`Fixe le premier tasseau bien de niveau, biseau en haut, pointe vers toi. Monte les suivants avec une cale de ${nf(d.vide)} mm.`,`Sur ${nf(d.lm/10)} cm, 3 vis de 5 × ${nf(d.visMur)} mm avec leurs chevilles, à ${nf(d.tk/2)} mm du bas du tasseau. Sur un tasseau plus long, une vis tous les 25 cm. Noie les têtes.`]},
- {t:'Accrocher, essayer, puis poser les casques',v:'casques',mur:1,avec:[1,2,3,4],p:[`Pose F sur un tasseau et laisse descendre. Le bas du dosseret doit toucher le tasseau du dessous. L’ensemble avance d’environ ${nf(d.tot/10)} cm : choisis un endroit où personne ne se cogne la tête.`,'Pour que personne ne le décroche par accident, ajoute une vis à travers le bas du dosseret, dans le tasseau du dessous.','Pose 5 kg sur la tablette pendant une nuit. Rien ne doit bouger ni s’écarter du mur.',`Pose les casques, visière vers l’avant. Les protège-oreilles doivent rester à environ ${nf(d.yE+d.creux-d.Hi-d.yB)} mm au-dessus de la tablette.`]}]};
+ {t:'Accrocher, essayer, puis poser les casques',v:[],mur:1,casques:1,avec:[1,2,3],p:[`Pose F sur un tasseau et laisse descendre. Le bas du dosseret doit toucher le tasseau du dessous. L’ensemble avance d’environ ${nf(d.tot/10)} cm : choisis un endroit où personne ne se cogne la tête.`,'Pour que personne ne le décroche par accident, ajoute une vis à travers le bas du dosseret, dans le tasseau du dessous.','Laisse 5 kg sur la tablette pendant une nuit. Rien ne doit bouger ni s’écarter du mur.','Pose les casques, visière vers l’avant, l’arrière contre la mousse.']}]};
 function images(){const ps=ETAPES(),w=720,h=520,img=[];
  if(R3){const c2=new THREE.PerspectiveCamera(32,w/h,10,6000);R3.setPixelRatio(1);R3.setSize(w,h,false);
   const gris=new THREE.MeshStandardMaterial({color:'#dfe5ec',roughness:1});
   ps.forEach((e,i)=>{const orig=new Map(),b=new THREE.Box3();
-   pieces.forEach(p=>{const s=p.userData.etape,on=e.v=='toutes'||e.v.includes?.(s),av=e.avec?.includes(s);p.visible=!!(on||av);p.position.copy(p.userData.pos).addScaledVector(p.userData.ecl,e.ecl||(on&&e.avec?.length?.35:on&&(i==1||i==3)?.5:0));
-    if(!on&&e.v!='casques'&&e.v.length){orig.set(p,p.material);p.material=gris}
+   pieces.forEach(p=>{const s=p.userData.etape,on=e.v=='toutes'||e.v.includes?.(s),av=e.avec?.includes(s);p.visible=!!(on||av);p.position.copy(p.userData.pos).addScaledVector(p.userData.ecl,e.ecl||(on&&e.ec||0));
+    if(!on&&e.v.length){orig.set(p,p.material);p.material=gris}
     if(p.visible){p.updateWorldMatrix(true,true);b.expandByObject(p)}});
-   casques.forEach(c=>{c.visible=e.v=='casques';c.position.y=0;if(c.visible){c.updateWorldMatrix(true,true);b.expandByObject(c)}});
+   casques.forEach(c=>{c.visible=!!e.casques;c.position.y=c.userData.y;if(c.visible){c.updateWorldMatrix(true,true);b.expandByObject(c)}});
    murs.forEach(m=>{m.visible=!!e.mur;m.position.z=0;if(m.visible){m.updateWorldMatrix(true,true);b.expandByObject(m)}});
-   const s=b.getBoundingSphere(new THREE.Sphere()),dir=(i==3?new THREE.Vector3(.9,.55,-.8):i==5?new THREE.Vector3(.5,-.45,1):new THREE.Vector3(.6,.45,1)).normalize();
+   const s=b.getBoundingSphere(new THREE.Sphere()),dir=(e.dos?new THREE.Vector3(.9,.4,-1):new THREE.Vector3(.6,.45,1)).normalize();
    c2.position.copy(s.center).addScaledVector(dir,s.radius/Math.sin(.279)*.92);c2.lookAt(s.center);R3.render(scene,c2);img.push($('c3').toDataURL('image/webp',.85));
    orig.forEach((m,p)=>p.material=m)});
   pieces.forEach(p=>p.visible=true);taille()}
@@ -283,15 +272,15 @@ function images(){const ps=ETAPES(),w=720,h=520,img=[];
 const MURS={beton:['Béton',110],brique:['Brique pleine',62],creux:['Parpaing ou brique creuse',25],placo:['Placo, dans la plaque seule',15]};
 function textes(){const d=D;
  $('kpi').innerHTML=[['Largeur',nf(d.L/10,1)+' cm'],['Hauteur avec casques','≈ '+nf(d.total/10)+' cm'],['Avancée avec visière','≈ '+nf(d.tot/10)+' cm']].map(([a,b])=>`<li>${a}<b>${b}</b></li>`).join('');
- const al=[];if(d.trop.length)al.push(`Ton panneau est trop petit pour : ${[...new Set(d.trop)].join(', ')}. Il faut au moins ${nf(d.L)} mm de long et ${nf(Math.max(d.P,d.hA))} mm de large.`);
+ const al=[];if(d.trop.length)al.push(`Ton panneau est trop petit pour : ${[...new Set(d.trop)].join(', ')}. Il faut au moins ${nf(d.L)} mm de long et ${nf(Math.max(d.PB,d.hA))} mm de large.`);
  if(d.leve<d.et+2)al.push(`Le pas est trop petit pour lever le support. Il faut au moins ${nf(2*d.th+2)} mm avec des tasseaux de ${nf(d.th)} mm.`);
- if(d.hp<80)al.push('La profondeur intérieure paraît faible : vérifie-la.');
+ if(d.rb<80)al.push('La hauteur sous l’arrière paraît trop grande par rapport à la hauteur du casque : vérifie les deux.');
  $('alertes').innerHTML=al.map(a=>`<p class="alerte">${a}</p>`).join('');
  $('mat').innerHTML='<table><tr><th>À prévoir</th><th>Quantité</th></tr>'+[
   [`Panneau de pin massif de ${d.ep} mm, ${nf(d.pl)} × ${nf(d.pw)} mm`,d.pans.length],[`Vis à bois à tête fraisée 4 × ${d.ep==15?45:50} mm`,d.vis],
-  [`Vis 5 × ${d.visMur} mm et chevilles de 8 mm adaptées au mur, par tasseau de ${nf(d.lm/10)} cm`,3],[`Tasseaux à 45° de ${nf(d.th)} × ${d.et} mm : au moins 2 au mur de ${nf(d.lm)} mm, et F de ${nf(d.L)} mm`,3],[`Vis à bois à tête fraisée 4 × ${d.visF} mm, pour F`,4],['Colle à bois, de préférence D3 (résiste à l’humidité)','1'],['Vernis à l’eau, papier de verre 80 et 120','un peu'],['Mousse souple de 10 mm, sans colle à solvant',`2 × ${nf(d.eL)} × ${nf(d.el)} mm`]].map(([a,b])=>`<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join('')+'</table><h3>Outils</h3><p>Scie sauteuse avec lame fine pour bois, règle ou tasseau comme guide, deux serre-joints, équerre, perceuse-visseuse, forets bois de 2,5 et 4 mm, fraise, niveau, foret de 8 mm pour le mur, lunettes et masque.</p>';
+  [`Vis 5 × ${d.visMur} mm et chevilles de 8 mm adaptées au mur, par tasseau de ${nf(d.lm/10)} cm`,3],[`Tasseaux à 45° de ${nf(d.th)} × ${d.et} mm : au moins 2 au mur de ${nf(d.lm)} mm, et F de ${nf(d.L)} mm`,3],[`Vis à bois à tête fraisée 4 × ${d.visF} mm, pour F`,4],['Colle à bois, de préférence D3 (résiste à l’humidité)','1'],['Vernis à l’eau, papier de verre 80 et 120','un peu'],[`Mousse souple de ${MOU} mm, sans colle à solvant`,`${nf(d.L)} × ${nf(d.haut)} mm`],['Feutrine, sans colle à solvant',`${nf(d.L)} × ${nf(d.PB)} mm`]].map(([a,b])=>`<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join('')+'</table><h3>Outils</h3><p>Scie sauteuse avec lame fine pour bois, règle ou tasseau comme guide, deux serre-joints, équerre, rapporteur, perceuse-visseuse, forets bois de 2,5 et 4 mm, fraise, niveau, foret de 8 mm pour le mur, lunettes et masque.</p>';
  const n=d.effort(0).vis,f=d.effort(20).vis,dit=(e,c)=>e>c?'<b class="non">Non</b>':e>c*.75?'<b class="oui">Oui, de justesse</b>':'<b class="oui">Oui</b>';
- $('sol').innerHTML=`<p>Bois et casques pèsent environ ${nf(d.kgBois+2*d.kg/1000,1)} kg. Chaque vis du tasseau qui porte retient environ ${nf(n,1)} kg avec les casques seuls, et ${nf(f)} kg si quelqu’un appuie 20 kg au bord de la tablette. Le calcul compte 2 vis sur 3, par prudence.</p><p>${d.effort(0).bascule<1?'Casques posés, le support reste plaqué contre les tasseaux par son propre poids.':'<b class="non">Le support risque de basculer vers l’avant.</b> Ajoute la vis dans le tasseau du dessous.'}${d.effort(20).bascule>1?' Si quelqu’un appuie fort au bord, seul le frottement l’empêche de remonter : ajoute la vis de blocage de l’étape 9.':''}</p><table><tr><th>Mur, cheville de 8 × 40</th><th>Casques seuls</th><th>Appui de 20 kg</th></tr>${Object.entries(MURS).map(([k,[t,c]])=>`<tr${S.mur==k?' style="background:var(--clair)"':''}><td>${t}<div class="doux">${c} kg conseillés par vis</div></td><td>${dit(n,c)}</td><td>${dit(f,c)}</td></tr>`).join('')}</table><p>Sur du placo, visse dans les montants. Sur du bois, visse directement, sans cheville.</p><p class="doux">Calcul simplifié. Les charges sont des ordres de grandeur pour une cheville type fischer DuoPower 8 × 40 : la fiche de ta cheville et l’état du mur font foi.</p>`}
+ $('sol').innerHTML=`<p>Bois et casques pèsent environ ${nf(d.kgBois+2*d.kg/1000,1)} kg. Chaque vis du tasseau qui porte retient environ ${nf(n,1)} kg avec les casques seuls, et ${nf(f)} kg si quelqu’un appuie 20 kg au bord de la tablette. Le calcul compte 2 vis sur 3, par prudence.</p><p>${d.effort(0).bascule<1?'Casques posés, le support reste plaqué contre les tasseaux par son propre poids.':'<b class="non">Le support risque de basculer vers l’avant.</b> Ajoute la vis dans le tasseau du dessous.'}${d.effort(20).bascule>1?' Si quelqu’un appuie fort au bord, seul le frottement l’empêche de remonter : ajoute la vis de blocage de l’étape 8.':''}</p><table><tr><th>Mur, cheville de 8 × 40</th><th>Casques seuls</th><th>Appui de 20 kg</th></tr>${Object.entries(MURS).map(([k,[t,c]])=>`<tr${S.mur==k?' style="background:var(--clair)"':''}><td>${t}<div class="doux">${c} kg conseillés par vis</div></td><td>${dit(n,c)}</td><td>${dit(f,c)}</td></tr>`).join('')}</table><p>Sur du placo, visse dans les montants. Sur du bois, visse directement, sans cheville.</p><p class="doux">Calcul simplifié. Les charges sont des ordres de grandeur pour une cheville type fischer DuoPower 8 × 40 : la fiche de ta cheville et l’état du mur font foi.</p>`}
 
 /* ---- Mise en route ---- */
 function champs(){for(const g in F)document.querySelector(`[data-g=${g}]`).innerHTML=F[g].map(([k,n,a,d,m,M])=>`<label><span>${n}${a?`<small>${a}</small>`:''}</span>${typeof m=='object'?`<select data-k="${k}">${Object.entries(m).map(([v,t])=>`<option value="${v}" ${String(S[k])==v?'selected':''}>${t}</option>`).join('')}</select>`:`<input data-k="${k}" type="number" inputmode="numeric" min="${m}" max="${M}" value="${N(k)}">`}</label>`).join('');

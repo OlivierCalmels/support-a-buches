@@ -1,0 +1,8 @@
+header{padding:calc(env(safe-area-inset-top) + 22px) 60px 6px 0}
+.projets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;margin:24px 0 48px}
+.projets .iris-site-card__link{padding:0 0 18px;overflow:hidden}
+.projets .iris-site-card__link:hover{border-color:var(--bleu)}
+.projets svg{display:block;width:100%;height:auto;background:var(--clair)}
+.projets .iris-site-card__title{margin:14px 18px 4px;font-size:23px;line-height:1.15;letter-spacing:-.01em;color:var(--bleu)}
+.projets .texte,.projets .doux{display:block;margin:0 18px;color:var(--encre)}
+.projets .doux{margin-top:8px;color:var(--doux)}

@@ -1,0 +1,81 @@
+/* Tokens of the public site layer. Override them on :root, in light and in dark. */
+:root {
+  --iris-site-bg: #f8f7fc;
+  --iris-site-surface: #fff;
+  --iris-site-text: #242230;
+  --iris-site-muted: #6b6880;
+  --iris-site-line: #e5e2f0;
+  --iris-site-accent: #6247c9;
+  --iris-site-accent-soft: #ece7fc;
+  --iris-site-on-accent: #fff;
+  --iris-site-header-height: 70px;
+  /* Free space on the right of the header and of the tab strip, for a floating button. */
+  --iris-site-header-end: 1rem;
+  --iris-site-bar-end: 0px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --iris-site-bg: #17151f;
+    --iris-site-surface: #221f2d;
+    --iris-site-text: #eeecf6;
+    --iris-site-muted: #a29eb8;
+    --iris-site-line: #363246;
+    --iris-site-accent: #b6a3ff;
+    --iris-site-accent-soft: #322b4d;
+    --iris-site-on-accent: #17151f;
+  }
+}
+
+/* Only pages that render a SitePage. */
+:where(body:has(.iris-site-page)) {
+  margin: 0;
+  background: var(--iris-site-bg);
+  color: var(--iris-site-text);
+  font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.iris-site-page,
+.iris-site-page * {
+  box-sizing: border-box;
+}
+
+:where(.iris-site-page a) {
+  color: var(--iris-site-accent);
+}
+
+.iris-site-page__header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  min-height: var(--iris-site-header-height);
+  padding: 0.75rem var(--iris-site-header-end) 0.75rem 1rem;
+  border-bottom: 1px solid var(--iris-site-line);
+  background: var(--iris-site-bg);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.iris-site-page__header a {
+  color: var(--iris-site-text);
+  text-decoration: none;
+}
+
+.iris-site-page__main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+@media print {
+  .iris-site-page__header {
+    display: none;
+  }
+
+  .iris-site-page__main {
+    max-width: none;
+    padding: 0;
+  }
+}

@@ -1,0 +1,62 @@
+/* Filter buttons of the public site layer. Tokens: iris-site-page/styles.css. */
+.iris-site-filters--grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.4rem;
+}
+
+.iris-site-filters--pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.iris-site-filters__option {
+  padding: 0.5rem 0.3rem;
+  border: 1px solid var(--iris-site-line);
+  border-radius: 12px;
+  background: var(--iris-site-surface);
+  color: var(--iris-site-text);
+  font-size: 0.85rem;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.iris-site-filters--pills .iris-site-filters__option {
+  min-height: 40px;
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  background: var(--iris-site-accent-soft);
+  line-height: normal;
+}
+
+.iris-site-filters .iris-site-filters__option[aria-pressed='true'] {
+  border-color: var(--iris-site-accent);
+  background: var(--iris-site-accent);
+  color: var(--iris-site-on-accent);
+}
+
+.iris-site-filters__option:focus-visible {
+  outline: 3px solid var(--iris-site-accent);
+  outline-offset: 2px;
+}
+
+.iris-site-filters__count {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+/* On paper, only the current choice. */
+@media print {
+  .iris-site-filters {
+    display: block;
+  }
+
+  .iris-site-filters__option {
+    display: none;
+  }
+
+  .iris-site-filters .iris-site-filters__option[aria-pressed='true'] {
+    display: inline-block !important;
+  }
+}

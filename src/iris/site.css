@@ -1,0 +1,9 @@
+/* Copied from Iris (scripts/copy-site.mjs). Do not edit here. */
+@import './site-page/styles.css';
+@import './site-button/styles.css';
+@import './site-card/styles.css';
+@import './site-filters/styles.css';
+@import './site-search/styles.css';
+@import './site-share-dialog/styles.css';
+@import './site-tab-strip/styles.css';
+@import './site-timer/styles.css';

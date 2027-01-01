@@ -1,0 +1,33 @@
+/* Buttons of the public site layer. Tokens: iris-site-page/styles.css. */
+.iris-site-button {
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--iris-site-line);
+  border-radius: 10px;
+  background: var(--iris-site-surface);
+  color: var(--iris-site-text);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.iris-site-button:hover {
+  border-color: var(--iris-site-accent);
+}
+
+.iris-site-button:focus-visible {
+  outline: 3px solid var(--iris-site-accent);
+  outline-offset: 2px;
+}
+
+.iris-site-button--primary {
+  border-color: var(--iris-site-accent);
+  background: var(--iris-site-accent);
+  color: var(--iris-site-on-accent);
+}
+
+.iris-site-button--soft {
+  padding: 0.45rem 0.6rem;
+  border: 0;
+  background: var(--iris-site-accent-soft);
+  color: var(--iris-site-accent);
+  white-space: nowrap;
+}

@@ -4,9 +4,9 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Projets bois</title>
 <meta name="description" content="Plans de bricolage : abri à bûches et supports de casque.">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Projets bois">
 <meta name="theme-color" content="#ffffff">
@@ -18,27 +18,10 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="fr_FR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="impression.css" media="print">
-<style>
-header{padding:calc(env(safe-area-inset-top) + 22px) 60px 6px 0}
-.projets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;margin:24px 0 48px;padding:0;list-style:none}
-.projets a{display:block;height:100%;border:1px solid var(--trait);border-radius:14px;overflow:hidden;color:inherit;text-decoration:none}
-.projets a:hover{border-color:var(--bleu)}
-.projets svg{display:block;width:100%;height:auto;background:var(--clair)}
-.projets div{padding:14px 18px 18px}
-.projets h2{font-size:23px;margin:0 0 4px;color:var(--bleu)}
-.projets p{margin:0}
-.projets .doux{margin-top:8px}
-</style></head><body><main>
-<header><h1>Projets bois</h1></header>
-<ul class="projets">
-<li><a href="abri-bois/">
-<svg viewBox="0 0 400 200" aria-hidden="true"><path d="M84 176h232" stroke="#8b97a6" stroke-width="6"/><g fill="#e6bd72" stroke="#6d4a1c" stroke-width="2.5"><path d="M104 72h14v104h-14zM282 50h14v126h-14z"/><path d="M84 66 316 34v12L84 78z"/></g><g fill="#f3dcae" stroke="#6d4a1c" stroke-width="2.5"><circle cx="138" cy="159" r="15"/><circle cx="169" cy="159" r="15"/><circle cx="200" cy="159" r="15"/><circle cx="231" cy="159" r="15"/><circle cx="262" cy="159" r="15"/><circle cx="153" cy="132" r="15"/><circle cx="184" cy="132" r="15"/><circle cx="215" cy="132" r="15"/><circle cx="246" cy="132" r="15"/></g></svg>
-<div><h2>Abri bois</h2><p>L’abri à bûches : plans, découpe, montage et suivi du chantier.</p><p class="doux">Protégé par mot de passe</p></div></a></li>
-<li><a href="casques/">
-<svg viewBox="0 0 400 200" aria-hidden="true"><g fill="#e6bd72" stroke="#6d4a1c" stroke-width="2.5"><path d="M88 140h224v34H88z"/><path d="M80 130h240v10H80z"/><path d="M98 140h9v34h-9zM293 140h9v34h-9z"/></g><g fill="#1d4f91"><path d="M96 92a44 52 0 0 1 88 0v8q-8 18-18 12V96h-52v16q-10 6-18-12z"/><path d="M216 92a44 52 0 0 1 88 0v8q-8 18-18 12V96h-52v16q-10 6-18-12z"/></g><g fill="#a9c7ea" stroke="#1d4f91" stroke-width="2.5"><path d="M102 78q38-14 76 0v18q-38-10-76 0zM222 78q38-14 76 0v18q-38-10-76 0z"/></g></svg>
-<div><h2>Supports de casque</h2><p>Une tablette inclinée à accrocher sur des tasseaux à 45°, pour deux casques à visière et protège-oreilles.</p><p class="doux">Première version, cotes à préciser</p></div></a></li>
-</ul></main>
-<script src="parametres.js" data-depot="OlivierCalmels/support-a-buches"></script>
+</head><body>
+<!-- Ici et non dans <head> : doit passer après le style du site, que Vite ajoute en fin de <head>. -->
+<link rel="stylesheet" href="/impression.css" media="print">
+<div id="root"></div>
+<script type="module" src="/src/accueil.tsx"></script>
+<script src="/parametres.js" data-depot="OlivierCalmels/support-a-buches"></script>
 </body></html>

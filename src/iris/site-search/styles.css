@@ -1,0 +1,21 @@
+/* Search field of the public site layer. Tokens: iris-site-page/styles.css. */
+.iris-site-search {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--iris-site-line);
+  border-radius: 12px;
+  background: var(--iris-site-surface);
+  color: var(--iris-site-text);
+  font-size: 1rem;
+}
+
+.iris-site-search:focus-visible {
+  outline: 3px solid var(--iris-site-accent);
+  outline-offset: 1px;
+}
+
+@media print {
+  .iris-site-search {
+    display: none;
+  }
+}

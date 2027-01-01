@@ -1,0 +1,46 @@
+/* Countdown bar of the public site layer. Tokens: iris-site-page/styles.css. */
+.iris-site-timer {
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  box-sizing: border-box;
+  width: calc(100% - 2rem);
+  max-width: 480px;
+  padding: 0.75rem 1rem;
+  border-radius: 14px;
+  background: var(--iris-site-text);
+  color: var(--iris-site-bg);
+  transform: translateX(-50%);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+}
+
+.iris-site-timer--done {
+  background: var(--iris-site-accent);
+  color: var(--iris-site-on-accent);
+}
+
+.iris-site-timer__label {
+  flex: 1;
+  font-size: 0.9rem;
+}
+
+.iris-site-timer__time {
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.iris-site-timer__stop {
+  padding: 0.45rem 0.7rem;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+@media print {
+  .iris-site-timer {
+    display: none;
+  }
+}

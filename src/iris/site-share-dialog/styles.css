@@ -1,0 +1,54 @@
+/* Share dialog of the public site layer. Tokens: iris-site-page/styles.css. */
+.iris-site-share-dialog {
+  width: calc(100% - 2rem);
+  max-width: 380px;
+  padding: 1.25rem;
+  border: 0;
+  border-radius: 18px;
+  background: var(--iris-site-surface);
+  color: var(--iris-site-text);
+  text-align: center;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.iris-site-share-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.iris-site-share-dialog__title {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+.iris-site-share-dialog__description {
+  color: var(--iris-site-muted);
+}
+
+/* White in dark mode too: scanners need the contrast. */
+.iris-site-share-dialog__qr {
+  max-width: 280px;
+  margin: 0.75rem auto;
+  padding: 0.5rem;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.iris-site-share-dialog__qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.iris-site-share-dialog__url {
+  color: var(--iris-site-muted);
+  font-size: 0.8rem;
+  word-break: break-all;
+}
+
+.iris-site-share-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}

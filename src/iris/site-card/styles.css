@@ -1,0 +1,90 @@
+/* Link cards of the public site layer. Tokens: iris-site-page/styles.css. */
+.iris-site-card {
+  position: relative;
+}
+
+.iris-site-card--row {
+  margin-bottom: 0.6rem;
+}
+
+.iris-site-card__link {
+  display: block;
+  height: 100%;
+  padding: 1rem;
+  border: 1px solid var(--iris-site-line);
+  border-radius: 14px;
+  background: var(--iris-site-surface);
+  color: var(--iris-site-text);
+  text-decoration: none;
+}
+
+.iris-site-card__link:focus-visible {
+  outline: 3px solid var(--iris-site-accent);
+  outline-offset: 2px;
+}
+
+.iris-site-card__link--image {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.6rem;
+}
+
+.iris-site-card__link--action {
+  padding-right: 60px;
+}
+
+.iris-site-card__image {
+  flex: 0 0 72px;
+  width: 72px;
+  height: 72px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.iris-site-card__icon {
+  display: block;
+  font-size: 2rem;
+}
+
+.iris-site-card__title {
+  display: block;
+  margin-top: 0.25rem;
+}
+
+.iris-site-card__subtitle {
+  color: var(--iris-site-muted);
+}
+
+.iris-site-card__action {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+}
+
+.iris-site-card--hero .iris-site-card__link {
+  padding: 2rem 0.75rem;
+  text-align: center;
+}
+
+.iris-site-card--hero .iris-site-card__icon {
+  font-size: 3rem;
+  line-height: 1.2;
+}
+
+.iris-site-card--hero .iris-site-card__title {
+  font-size: 1.1rem;
+}
+
+.iris-site-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.75rem;
+}
+
+@media print {
+  .iris-site-card {
+    break-inside: avoid;
+  }
+}

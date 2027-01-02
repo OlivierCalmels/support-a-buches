@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import '../commun.css';
 import { alertes, calcul, nf } from './calcul';
@@ -47,4 +48,5 @@ function App() {
   );
 }
 
-createRoot(document.getElementById('root')!).render(<App />);
+// Affichage immédiat : au rechargement, la position de lecture est retrouvée.
+flushSync(() => createRoot(document.getElementById('root')!).render(<App />));
